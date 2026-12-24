@@ -1,37 +1,42 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { emailOk, smtpConfigured, sendPortrait } from "@/lib/mail";
-import { generatePortrait, InputError } from "@/lib/portrait";
+import { fulfillOrder, parseOrder, unpackOrder } from "@/lib/order";
+import { InputError } from "@/lib/portrait";
+import { getStripe, stripeConfigured } from "@/lib/stripe";
 
 export const maxDuration = 120;
 
 /**
- * Creates the portrait and delivers it by email. The image is never returned to the browser.
- * Until Stripe is connected, orders are only accepted when PAYMENT_MODE=test (local development).
+ * Fulfills a paid Stripe Checkout session, or accepts a local test order when PAYMENT_MODE=test
+ * and Stripe is not configured.
  */
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return Response.json({ error: "Bad request." }, { status: 400 }); }
 
-  if (process.env.PAYMENT_MODE !== "test") {
-    return Response.json({ error: "Checkout is not open yet. Please check back soon." }, { status: 503 });
-  }
-  if (!emailOk(body.email)) return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
-  if (body.terms !== true) return Response.json({ error: "Please accept the terms to continue." }, { status: 400 });
-
   try {
-    const png = await generatePortrait(body);
-    if (smtpConfigured()) {
-      await sendPortrait(body.email, png);
-    } else {
-      // Local development without SMTP: save what would have been emailed.
-      const dir = join(process.cwd(), ".outbox");
-      await mkdir(dir, { recursive: true });
-      const base = `${Date.now()}-${body.email.replace(/[^a-z0-9]/gi, "_")}`;
-      await writeFile(join(dir, `${base}.png`), png);
-      await writeFile(join(dir, `${base}.txt`), `To: ${body.email}\nSubject: Your soulmate portrait is ready\n`);
+    if (typeof body.session_id === "string" && body.session_id) {
+      if (!stripeConfigured()) return Response.json({ error: "Checkout is not open yet. Please check back soon." }, { status: 503 });
+      const stripe = getStripe();
+      const session = await stripe.checkout.sessions.retrieve(body.session_id);
+      if (session.payment_status !== "paid") {
+        return Response.json({ error: "Payment is not complete yet." }, { status: 402 });
+      }
+      if (session.metadata?.fulfilled === "1") return Response.json({ ok: true, delivered: session.metadata.delivered === "1" });
+
+      const order = unpackOrder(session.metadata?.payload);
+      const result = await fulfillOrder(order);
+      await stripe.checkout.sessions.update(session.id, {
+        metadata: { ...session.metadata, fulfilled: "1", delivered: result.delivered ? "1" : "0" },
+      });
+      return Response.json({ ok: true, delivered: result.delivered });
     }
-    return Response.json({ ok: true });
+
+    if (process.env.PAYMENT_MODE !== "test" || stripeConfigured()) {
+      return Response.json({ error: "Checkout is not open yet. Please check back soon." }, { status: 503 });
+    }
+
+    const order = parseOrder(body);
+    const result = await fulfillOrder(order);
+    return Response.json({ ok: true, delivered: result.delivered });
   } catch (e) {
     if (e instanceof InputError) return Response.json({ error: e.message }, { status: 400 });
     console.error("order failed:", (e as Error).message);

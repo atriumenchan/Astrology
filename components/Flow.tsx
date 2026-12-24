@@ -188,9 +188,21 @@ export default function Flow() {
   async function placeOrder() {
     setMode("order"); setStep("processing"); setError("");
     try {
+      const payload = { dob: iso, seeking, ageBand, heritage, skinTone, facial: seeking === "woman" ? "" : facial, priorities, quiz, email: email.trim(), terms };
+      const checkout = await fetch("/api/checkout", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const checkoutData = await checkout.json();
+      if (checkout.ok && checkoutData.url) {
+        window.location.href = checkoutData.url;
+        return;
+      }
+      if (checkout.status !== 503) throw new Error(checkoutData.error || "Something went wrong.");
+
       const res = await fetch("/api/order", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dob: iso, seeking, ageBand, heritage, skinTone, facial: seeking === "woman" ? "" : facial, priorities, quiz, email: email.trim(), terms }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
@@ -453,7 +465,7 @@ export default function Flow() {
               <p className="eyebrow">Drawing your portrait</p>
               <div className="draw-stage"><PortraitDraw /></div>
               <h1 className="h1 m" key={msgI} style={{ fontSize: 28, lineHeight: "34px" }} role="status">{MSGS[msgI]}</h1>
-              <p className="lead">{mode === "preview" ? "This takes up to a minute. Your portrait will appear here." : "This takes up to a minute. Please keep this page open until it confirms your order."}</p>
+              <p className="lead">{mode === "preview" ? "This takes up to a minute. Your portrait will appear here." : "Please keep this page open while we take you to secure checkout."}</p>
             </>
           )}
         </div></main>
