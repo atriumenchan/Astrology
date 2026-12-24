@@ -17,6 +17,14 @@ const HERITAGE = [
   ["native", "Native American"], ["south-asian", "South Asian"], ["east-asian", "East Asian"],
   ["middle-eastern", "Middle Eastern"], ["any", "Prefer not to specify"],
 ] as const;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const THIS_YEAR = new Date().getFullYear();
+const YEARS = Array.from({ length: 83 }, (_, i) => String(THIS_YEAR - 18 - i));
+function daysInMonth(month: string, year: string) {
+  const m = Number(month), y = Number(year) || 2000;
+  if (!m) return 31;
+  return new Date(y, m, 0).getDate();
+}
 function Guide({ text }: { text: string }) {
   return (
     <div className="guide">
@@ -241,10 +249,9 @@ export default function Flow() {
         <Header onBack={() => router.push("/")} title="Your star sign" />
         <main className="main tight"><div className="inner">
           <Progress step={1} />
-          <Guide text="Answer these quick questions so we can draw an accurate sketch." />
-          <p className="eyebrow" style={{ marginTop: 18 }}>Step 1 of {TOTAL_STEPS}</p>
-          <h1 className="h1 m" style={{ fontSize: 32, lineHeight: "40px" }}>Select your star sign</h1>
-          <p className="lead" style={{ fontSize: 14, lineHeight: "24px" }}>Choose from all 12 signs, including Aries.</p>
+          <p className="eyebrow" style={{ marginTop: 14 }}>Step 1 of {TOTAL_STEPS}</p>
+          <h1 className="h1 m" style={{ fontSize: 30, lineHeight: "36px" }}>Select your star sign</h1>
+          <p className="lead" style={{ fontSize: 14, lineHeight: "22px" }}>Choose from all 12 signs, including Aries.</p>
           <SignGrid value={starSign} onPick={(s) => { setStarSign(s); setTimeout(() => setStep("dob"), 180); }} label="Star sign" />
         </div></main>
       </div></div>
@@ -257,28 +264,43 @@ export default function Flow() {
       <div className="app" key="dob"><div className="screen t-dob"><Sky />
         <Header onBack={() => setStep("sign")} title="Your birthday" />
         <main className="main tight"><div className="inner">
-          <Art kind="dob" />
           <Progress step={2} />
-          <Guide text="Your date of birth helps confirm your chart." />
           <p className="eyebrow" style={{ marginTop: 18 }}>Step 2 of {TOTAL_STEPS}</p>
           <h1 className="h1 m" style={{ fontSize: 32, lineHeight: "40px" }}>When were you born?</h1>
-          <p className="lead" style={{ fontSize: 14, lineHeight: "24px" }}>Your birth date is all we need to get started.</p>
-          <div className="fields">
-            {([["Month", "MM", m, setM, 2], ["Day", "DD", d, setD, 2], ["Year", "YYYY", y, setY, 4]] as const).map(([label, ph, val, set, max]) => (
-              <div className="field" key={label}>
-                <label htmlFor={`dob-${label}`}>{label}</label>
-                <input id={`dob-${label}`} inputMode="numeric" autoComplete={label === "Month" ? "bday-month" : label === "Day" ? "bday-day" : "bday-year"}
-                  placeholder={ph} maxLength={max} value={val} aria-invalid={!!dateError}
-                  onChange={(e) => set(e.target.value.replace(/\D/g, ""))} />
-              </div>
-            ))}
+          <p className="lead" style={{ fontSize: 14, lineHeight: "24px" }}>Select your birth date</p>
+          <div className="dob-pick">
+            <div className="field">
+              <label htmlFor="dob-Day">Day</label>
+              <select id="dob-Day" value={d} aria-invalid={!!dateError} onChange={(e) => setD(e.target.value)}>
+                <option value="">Day</option>
+                {Array.from({ length: daysInMonth(m, y) }, (_, i) => String(i + 1)).map((day) => <option key={day} value={day}>{day}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="dob-Month">Month</label>
+              <select id="dob-Month" value={m} aria-invalid={!!dateError} onChange={(e) => {
+                const next = e.target.value;
+                setM(next);
+                if (d && Number(d) > daysInMonth(next, y)) setD("");
+              }}>
+                <option value="">Month</option>
+                {MONTHS.map((name, i) => <option key={name} value={String(i + 1)}>{name}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="dob-Year">Year</label>
+              <select id="dob-Year" value={y} aria-invalid={!!dateError} onChange={(e) => {
+                const next = e.target.value;
+                setY(next);
+                if (d && Number(d) > daysInMonth(m, next)) setD("");
+              }}>
+                <option value="">Year</option>
+                {YEARS.map((year) => <option key={year} value={year}>{year}</option>)}
+              </select>
+            </div>
           </div>
           {dateError && <p className="err" role="alert">{dateError}</p>}
-          <div className="note">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#66655f" strokeWidth="1.2"><circle cx="8" cy="8" r="6.5" /><path d="M8 7v4M8 5v.01" strokeLinecap="round" /></svg>
-            <span>Your date of birth is used only to draw your portrait.</span>
-          </div>
-          <button className="btn" disabled={!ready} onClick={continueFromDob}>Continue</button>
+          <button className="btn dob-continue" disabled={!ready} onClick={continueFromDob}>Continue</button>
           <p className="fine" style={{ marginTop: 16, fontSize: 12 }}>If you&rsquo;re under 18, we&rsquo;ll stop here and won&rsquo;t store your data.</p>
         </div></main>
       </div></div>
