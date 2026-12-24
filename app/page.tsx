@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Nav, Footer } from "@/components/SiteChrome";
+import { Starfield } from "@/components/Starfield";
 import { PRICE } from "@/lib/config";
 
 const STEPS = [
@@ -27,9 +28,10 @@ export default function Home() {
       <main>
         {/* Hero */}
         <section className="hero">
+          <Starfield />
           <div className="wrap hero-in">
             <div className="hero-copy">
-              <p className="eyebrow">Astrological portraits</p>
+              <p className="eyebrow">✦ Astrological portraits</p>
               <h1 className="lp-h1">A graphite portrait of your soulmate, drawn from the stars.</h1>
               <p className="lp-lead">Share your birth date and a few preferences. We use astrology to draw your soulmate as a pencil portrait, delivered to your inbox.</p>
               <div className="hero-cta">
@@ -62,8 +64,9 @@ export default function Home() {
 
         {/* Gallery */}
         <section className="band alt" id="portraits">
+          <Starfield density={70} />
           <div className="wrap">
-            <p className="eyebrow">The portraits</p>
+            <p className="eyebrow">✦ The portraits</p>
             <h2 className="lp-h2">Hand-drawn in feel, different every time.</h2>
             <p className="lp-lead narrow">Every portrait is drawn for you from your birth date, your preferences and your answers. Ages, heritage, hair and expression all change with what you choose.</p>
             <div className="gallery">
@@ -109,6 +112,7 @@ export default function Home() {
 
         {/* Final CTA */}
         <section className="final">
+          <Starfield density={60} />
           <div className="wrap final-in">
             <h2 className="lp-h2 light">Meet the person the stars drew for you.</h2>
             <Link href="/start" className="btn auto lg inv">Get my portrait <img src="/design/arrow.svg" alt="" width={18} height={18} /></Link>
