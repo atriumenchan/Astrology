@@ -14,7 +14,6 @@ export type OrderInput = {
   priorities: string[];
   quiz: number[];
   sign: string;
-  mercury: string;
   relationship: string;
   name: string;
   email: string;
@@ -34,7 +33,6 @@ export function parseOrder(body: Record<string, unknown>): OrderInput {
     priorities: Array.isArray(body.priorities) ? body.priorities.map(String) : [],
     quiz: Array.isArray(body.quiz) ? body.quiz.map(Number) : [],
     sign: String(body.sign || ""),
-    mercury: String(body.mercury || ""),
     relationship: String(body.relationship || ""),
     name: String(body.name || "").trim().slice(0, 40),
     email: body.email.trim().toLowerCase(),
@@ -44,7 +42,7 @@ export function parseOrder(body: Record<string, unknown>): OrderInput {
     buildProfile({
       dob: order.dob, seeking: order.seeking, ageBand: order.ageBand, priorities: order.priorities,
       quiz: order.quiz, heritage: order.heritage, skinTone: order.skinTone || undefined,
-      sign: order.sign, mercury: order.mercury, relationship: order.relationship,
+      sign: order.sign, relationship: order.relationship,
       look: order.facial ? { facial: order.facial } : undefined,
     });
   } catch (e) {

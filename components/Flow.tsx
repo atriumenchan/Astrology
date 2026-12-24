@@ -6,10 +6,10 @@ import { PRICE } from "@/lib/config";
 import { sunSign, ageFromDob } from "@/lib/engine/zodiac.js";
 import { ZODIAC_SIGNS, RELATIONSHIPS } from "@/lib/engine/quiz.js";
 
-type Step = "sign" | "dob" | "mercury" | "seeking" | "heritage" | "relationship" | "name" | "email" | "details" | "processing" | "preview" | "done" | "under18";
+type Step = "sign" | "dob" | "seeking" | "heritage" | "relationship" | "name" | "email" | "details" | "processing" | "preview" | "done" | "under18";
 const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 
-const TOTAL_STEPS = 9; // star sign, birth date, mercury, interest, ethnicity, relationship, name, email, checkout
+const TOTAL_STEPS = 8; // star sign, birth date, interest, ethnicity, relationship, name, email, checkout
 
 const SEEKING = [["man", "I like Men"], ["woman", "I like Women"], ["either", "I like Both"]] as const;
 const HERITAGE = [
@@ -120,7 +120,6 @@ export default function Flow() {
   const [priorities, setPriorities] = useState<string[]>([]);
   const [quiz] = useState<number[]>([]);
   const [starSign, setStarSign] = useState("");
-  const [mercury, setMercury] = useState("");
   const [relationship, setRelationship] = useState("");
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
@@ -159,7 +158,7 @@ export default function Flow() {
   function resetAll() {
     setPreviewImg(""); setM(""); setD(""); setY(""); setSeeking("woman"); setAgeBand("25-34"); setHeritage("any"); setSkinTone("");
     setFacial(""); setPriorities([]); setError(""); setEmail(""); setTerms(false); setEmailTouched(false);
-    setStarSign(""); setMercury(""); setRelationship(""); setFirstName("");
+    setStarSign(""); setRelationship(""); setFirstName("");
   }
 
   function continueFromDob() {
@@ -167,7 +166,7 @@ export default function Flow() {
     if (!starSign && sign) setStarSign(sign);
     const age = ageFromDob(iso);
     setAgeBand(age < 25 ? "18-24" : age < 35 ? "25-34" : age < 45 ? "35-44" : age < 55 ? "45-54" : "55+");
-    setStep("mercury");
+    setStep("seeking");
   }
 
   const emailValid = EMAIL_RE.test(email.trim()) && email.trim().length <= 254;
@@ -183,7 +182,7 @@ export default function Flow() {
   async function placeOrder() {
     setMode("order"); setStep("processing"); setError("");
     try {
-      const payload = { dob: iso, seeking, ageBand, heritage, skinTone, facial: seeking === "woman" ? "" : facial, priorities, quiz, sign: starSign || sign, mercury, relationship, name: firstName.trim(), email: email.trim(), terms };
+      const payload = { dob: iso, seeking, ageBand, heritage, skinTone, facial: seeking === "woman" ? "" : facial, priorities, quiz, sign: starSign || sign, relationship, name: firstName.trim(), email: email.trim(), terms };
       const checkout = await fetch("/api/checkout", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -213,7 +212,7 @@ export default function Flow() {
     try {
       const res = await fetch("/api/preview", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dob: iso, seeking, ageBand, heritage, skinTone, facial: seeking === "woman" ? "" : facial, priorities, quiz, sign: starSign || sign, mercury, relationship, name: firstName.trim() }),
+        body: JSON.stringify({ dob: iso, seeking, ageBand, heritage, skinTone, facial: seeking === "woman" ? "" : facial, priorities, quiz, sign: starSign || sign, relationship, name: firstName.trim() }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
@@ -286,29 +285,14 @@ export default function Flow() {
     );
   }
 
-  if (step === "mercury") {
-    return (
-      <div className="app" key="mercury"><div className="screen t-prefs"><Sky />
-        <Header onBack={() => setStep("dob")} title="Mercury sign" />
-        <main className="main tight"><div className="inner">
-          <Progress step={3} />
-          <Guide text="Mercury is the sign of how you think and speak. Pick yours from all 12 signs." />
-          <p className="eyebrow" style={{ marginTop: 18 }}>Step 3 of {TOTAL_STEPS}</p>
-          <h1 className="h1 m" style={{ fontSize: 32, lineHeight: "40px" }}>What is your Mercury sign?</h1>
-          <SignGrid value={mercury} onPick={(s) => { setMercury(s); setTimeout(() => setStep("seeking"), 180); }} label="Mercury sign" />
-        </div></main>
-      </div></div>
-    );
-  }
-
   if (step === "seeking") {
     return (
       <div className="app" key="seeking"><div className="screen t-prefs"><Sky />
-        <Header onBack={() => setStep("mercury")} title="Your interest" />
+        <Header onBack={() => setStep("dob")} title="Your interest" />
         <main className="main tight"><div className="inner">
-          <Progress step={4} />
+          <Progress step={3} />
           <Guide text="Who are you interested in?" />
-          <p className="eyebrow" style={{ marginTop: 18 }}>Step 4 of {TOTAL_STEPS}</p>
+          <p className="eyebrow" style={{ marginTop: 18 }}>Step 3 of {TOTAL_STEPS}</p>
           <h1 className="h1 m" style={{ fontSize: 32, lineHeight: "40px" }}>Who are you interested in?</h1>
           <div className="q-opts" role="group" aria-label="Who are you interested in">
             {SEEKING.map(([k, label]) => (
@@ -325,9 +309,9 @@ export default function Flow() {
       <div className="app" key="heritage"><div className="screen t-q0"><Sky />
         <Header onBack={() => setStep("seeking")} title="Ethnic background" />
         <main className="main tight"><div className="inner">
-          <Progress step={5} />
+          <Progress step={4} />
           <Guide text="This helps draw your soulmate more accurately." />
-          <p className="eyebrow" style={{ marginTop: 18 }}>Step 5 of {TOTAL_STEPS}</p>
+          <p className="eyebrow" style={{ marginTop: 18 }}>Step 4 of {TOTAL_STEPS}</p>
           <h1 className="h1 m" style={{ fontSize: 32, lineHeight: "40px" }}>What is your ethnic background?</h1>
           <div className="grid2" role="group" aria-label="Ethnic background">
             {HERITAGE.map(([k, label]) => (
@@ -345,9 +329,9 @@ export default function Flow() {
       <div className="app" key="relationship"><div className="screen t-q1"><Sky />
         <Header onBack={() => setStep("heritage")} title="Relationship" />
         <main className="main tight"><div className="inner">
-          <Progress step={6} />
+          <Progress step={5} />
           <Guide text="Almost done. What is your relationship status?" />
-          <p className="eyebrow" style={{ marginTop: 18 }}>Step 6 of {TOTAL_STEPS}</p>
+          <p className="eyebrow" style={{ marginTop: 18 }}>Step 5 of {TOTAL_STEPS}</p>
           <h1 className="h1 m" style={{ fontSize: 32, lineHeight: "40px" }}>What is your relationship status?</h1>
           <div className="q-opts" role="group" aria-label="Relationship status">
             {RELATIONSHIPS.map(([k, label]) => (
@@ -364,9 +348,9 @@ export default function Flow() {
       <div className="app" key="name"><div className="screen t-q2"><Sky />
         <Header onBack={() => setStep("relationship")} title="Your name" />
         <main className="main tight"><div className="inner">
-          <Progress step={7} />
+          <Progress step={6} />
           <Guide text="What is your first name? This helps make the reading extra personal." />
-          <p className="eyebrow" style={{ marginTop: 18 }}>Step 7 of {TOTAL_STEPS}</p>
+          <p className="eyebrow" style={{ marginTop: 18 }}>Step 6 of {TOTAL_STEPS}</p>
           <h1 className="h1 m" style={{ fontSize: 32, lineHeight: "40px" }}>What is your first name?</h1>
           <div className="field">
             <label htmlFor="first-name">First name</label>
@@ -387,8 +371,8 @@ export default function Flow() {
       <div className="app" key="email"><div className="screen t-email"><Sky />
         <Header onBack={() => setStep("name")} title="Your email" />
         <main className="main tight"><div className="inner">
-          <div className="prog-row"><span className="step-count">Step 8 of {TOTAL_STEPS}</span><span className="step-count">Required</span></div>
-          <Progress step={8} />
+          <div className="prog-row"><span className="step-count">Step 7 of {TOTAL_STEPS}</span><span className="step-count">Required</span></div>
+          <Progress step={7} />
           <Guide text="Where should we send your portrait?" />
           <h1 className="h1 m" style={{ marginTop: 8 }}>Where should we send your portrait?</h1>
           <p className="lead" style={{ fontSize: 15 }}>Each portrait is drawn to order and emailed to you within 8 to 12 hours of payment. We&rsquo;ll also save your place if you step away.</p>
@@ -415,8 +399,8 @@ export default function Flow() {
       <div className="app" key="pay"><div className="screen t-pay"><Sky />
         <Header onBack={() => setStep("email")} title="Checkout" />
         <main className="main tight"><div className="inner">
-          <div className="prog-row"><span className="step-count">Step 9 of {TOTAL_STEPS}</span><span className="step-count">Final step</span></div>
-          <Progress step={9} />
+          <div className="prog-row"><span className="step-count">Step 8 of {TOTAL_STEPS}</span><span className="step-count">Final step</span></div>
+          <Progress step={8} />
           <Art kind="pay" />
           <h1 className="h1 m" style={{ marginTop: 8 }}>Almost there.</h1>
           <p className="lead" style={{ fontSize: 15 }}>Each portrait is drawn to order and delivered by email within 8 to 12 hours of payment. It is not shown on this page.</p>

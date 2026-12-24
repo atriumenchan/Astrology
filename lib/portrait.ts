@@ -15,7 +15,7 @@ export async function generatePortrait(body: Record<string, unknown>): Promise<B
     profile = buildProfile({
       dob: body.dob, seeking: body.seeking, ageBand: body.ageBand, priorities: body.priorities ?? [],
       quiz: body.quiz ?? [], heritage: body.heritage || "any", skinTone: body.skinTone || undefined,
-      sign: body.sign, mercury: body.mercury, relationship: body.relationship,
+      sign: body.sign, relationship: body.relationship,
       look: body.facial ? { facial: body.facial } : undefined,
     });
   } catch (e) {
