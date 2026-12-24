@@ -4,9 +4,9 @@ import { Starfield } from "@/components/Starfield";
 import { PRICE } from "@/lib/config";
 
 const STEPS = [
-  ["01", "Your birth date", "Astrology is the starting point. Your date of birth is all we need."],
-  ["02", "Your preferences", "Who you are looking for, their age range, and optionally their heritage and look."],
-  ["03", "Four short questions", "Your answers help us read the kind of person who suits you."],
+  ["01", "Your star sign", "Choose your sign from all 12, including Aries, then confirm your birthday."],
+  ["02", "Mercury and preferences", "Pick your Mercury sign, who you are interested in, and your background."],
+  ["03", "A few personal details", "Relationship status, first name, and the email for delivery."],
   ["04", "Your portrait by email", "Each portrait is drawn to order and delivered to your inbox within 8 to 12 hours of payment."],
 ];
 const PORTRAITS = ["s1", "s2", "s3", "s4", "s5"];
@@ -15,7 +15,7 @@ const FAQ = [
   ["Is the portrait a real person?", "No. The portrait is generated artwork of an imagined adult, drawn from the preferences you choose."],
   ["How long does it take?", "Each portrait is drawn to order, so please allow 8 to 12 hours after payment. It arrives in your inbox, and we don't show it on the website."],
   ["How do I receive my portrait?", "By email only. After payment we create your portrait and send it to the address you enter. Nothing is revealed on the website, so please double-check your email."],
-  ["Which birth details do I need?", "Only your date of birth. Birth time and place are not used. You must be 18 or older."],
+  ["Which birth details do I need?", "Your star sign, Mercury sign, and date of birth. Birth time and place are not used. You must be 18 or older."],
   ["What does it cost?", `A single one-time payment of ${PRICE} per portrait. There is no subscription and no account to create.`],
   ["What if I don't receive it?", "If it hasn't arrived after 12 hours, check your spam folder first. Then contact us using the details in our Terms & Agreements and we will resolve it."],
   ["What happens to my data?", "We use your date of birth and answers to create the portrait and your email address to deliver it. See the Privacy page for details."],
